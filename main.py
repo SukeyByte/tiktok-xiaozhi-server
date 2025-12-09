@@ -357,15 +357,35 @@ class CommentProcessor:
 
     async def _shout(self):
         """长时间无弹幕时主动吆喝"""
+        if self.is_speaking:
+            return
+
         logger.info("检测到长时间无弹幕，准备吆喝")
-        reply = await self.llm_client.generate_reply(
-            {"text": "直播间有点冷清", "user": "system"},
-            self.system_prompt,
-            self.shout_prompt
-        )
-        if reply:
-            logger.info(f"吆喝输出: {reply}")
-            print(f"[{datetime.now().strftime('%H:%M:%S')}] 吆喝: {reply}\n")
+        self.is_speaking = True
+        try:
+            messages = [
+                {"role": "system", "content": self.system_prompt},
+                {"role": "user", "content": self.shout_prompt},
+            ]
+            has_segment = False
+            async for seg in llm_to_tts_segments(
+                self.llm_client,
+                messages,
+                self.system_prompt,
+                self.tts_cfg,
+                ws_version=self.ws_version,
+                enable_ws_push=True,
+            ):
+                has_segment = True
+                logger.info(f"吆喝分段[{seg['index']}] lang={seg['lang']} text={seg['text']}")
+                print(f"[{datetime.now().strftime('%H:%M:%S')}] 吆喝: {seg['text']}\n")
+
+            if not has_segment:
+                logger.warning("吆喝未生成可播报分段")
+        except Exception as e:
+            logger.error(f"吆喝时出错: {e}")
+        finally:
+            self.is_speaking = False
 
     def _flush_queue(self):
         """清空队列中积压的弹幕"""
