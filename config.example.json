@@ -1,0 +1,40 @@
+{
+  "tiktok": {
+    "unique_id": "your_tiktok_username",
+    "enable_extended_gift_info": true
+  },
+  "llm": {
+    "provider": "deepseek",
+    "api_base": "https://api.deepseek.com",
+    "model": "deepseek-chat",
+    "temperature": 0.7,
+    "max_tokens": 150
+  },
+  "websocket": {
+    "url": "ws://0.0.0.0:8000/ws",
+    "token": "your-token-here",
+    "version": 2
+  },
+  "tts": {
+    "voice": "id-ID-GadisNeural",
+    "rate": "+0%",
+    "volume": "+0%",
+    "fmt": "audio-24khz-48kbitrate-mono-mp3"
+  },
+  "prompt": {
+    "system_prompt": "你是一个友好的直播间助手，负责回复观众的弹幕评论。回复要简洁、有趣、符合直播间的氛围。请使用印尼语回复。请注意，任何时候不要用表情或者Emoji回复！",
+    "user_prompt_template": "观众[{user}]评论：{comment}\\n\\n请生成一个合适的回复：",
+    "shout_prompt": "直播间有点冷清，请主动吆喝并邀请观众互动，语气友好。",
+    "join_prompt": "有新观众 {user} 进来了，请用印尼语友好欢迎并邀请他留下来互动，不要使用表情符号。",
+    "gift_prompt": "观众 {user} 刚刚送出了 {gift}，请用印尼语表达简短的感谢和互动邀请，不要使用表情符号。"
+  },
+  "settings": {
+    "comment_interval_seconds": 1,
+    "enable_reply": false,
+    "log_level": "INFO",
+    "dedupe_seconds": 30,
+    "idle_shout_seconds": 60,
+    "join_shout_cooldown_seconds": 30
+  }
+}
+
